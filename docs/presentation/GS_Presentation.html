@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thuyết trình Dự án GS – Web Đặt lịch học Gia sư Online (Nhóm 08)</title>
+  <style>
+    :root {
+      --primary: #0f6d55;
+      --primary-light: #168a6c;
+      --primary-soft: #e6f4f0;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --bg-page: #0f172a;
+      --bg-slide: #ffffff;
+      --bg-muted: #f4f7f6;
+      --text-main: #0f241e;
+      --text-muted: #4b635c;
+      --border: #d7e3df;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    /* Stage container */
+    .deck-wrapper {
+      position: relative;
+      width: min(96vw, calc(88vh * 16 / 9));
+      height: min(88vh, calc(96vw * 9 / 16));
+      aspect-ratio: 16 / 9;
+      background: var(--bg-slide);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      display: none;
+      flex: 1;
+      padding: 42px 54px 36px;
+      flex-direction: column;
+      position: relative;
+      background: var(--bg-slide);
+      overflow: hidden;
+      animation: fadeIn 0.28s ease-out;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top header bar on content slides */
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--primary-soft);
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+      flex-shrink: 0;
+    }
+
+    .slide-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .slide-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--primary-light);
+    }
+
+    .slide-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* Footer */
+    .slide-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid #edf2f0;
+      flex-shrink: 0;
+    }
+
+    /* Title slide special styling */
+    .slide-cover {
+      background: linear-gradient(135deg, #0b5340 0%, #0f6d55 55%, #168a6c 100%);
+      color: #ffffff;
+      padding: 48px 60px;
+      justify-content: space-between;
+    }
+
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 18px;
+    }
+
+    .cover-school {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      line-height: 1.45;
+      text-transform: uppercase;
+    }
+
+    .cover-school span {
+      font-weight: 400;
+      opacity: 0.88;
+      display: block;
+      font-size: 13px;
+    }
+
+    .cover-tag {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    .cover-center {
+      margin: auto 0;
+      max-width: 880px;
+    }
+
+    .cover-subtitle {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #a7f3d0;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .cover-title {
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1.18;
+      margin-bottom: 16px;
+    }
+
+    .cover-desc {
+      font-size: 18px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 740px;
+    }
+
+    .cover-bottom {
+      display: grid;
+      grid-template-columns: 1.2fr 1.8fr;
+      gap: 24px;
+      background: rgba(0, 0, 0, 0.18);
+      padding: 18px 24px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 14px;
+    }
+
+    .cover-meta-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #a7f3d0;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .cover-members {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 18px;
+    }
+
+    /* Layout helpers */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-white {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-primary {
+      background: var(--primary-soft);
+      border: 1px solid #b6dfd2;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    /* Lists */
+    ul.clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    ul.clean-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    ul.clean-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--primary-light);
+      font-weight: 700;
+    }
+
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    table.data-table th {
+      background: var(--primary);
+      color: #fff;
+      text-align: left;
+      padding: 9px 12px;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
+    table.data-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e7efec;
+      vertical-align: top;
+      line-height: 1.38;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: #f9fbfa;
+    }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .pill-green { background: #d1fae5; color: #065f46; }
+    .pill-amber { background: #fef3c7; color: #92400e; }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
+    .pill-red { background: #fee2e2; color: #991b1b; }
+    .pill-gray { background: #e5e7eb; color: #374151; }
+
+    /* KPI Stat Boxes */
+    .stat-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+
+    .stat-lbl {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Architecture flow */
+    .arch-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .arch-node {
+      background: #fff;
+      border: 1.5px solid var(--primary-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .arch-node strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .arch-node span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .arch-arrow {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-light);
+    }
+
+    /* Controls bar below deck */
+    .controls-bar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .progress-track {
+      width: 180px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #34d399;
+      transition: width 0.25s ease;
+    }
+
+    /* Grid Overview Modal */
+    .overview-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      z-index: 100;
+      padding: 32px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: block;
+    }
+
+    .overview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      padding: 14px;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .overview-item:hover, .overview-item.current {
+      border-color: #34d399;
+      transform: translateY(-2px);
+    }
+
+    .overview-num {
+      font-size: 12px;
+      color: #34d399;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .overview-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Code inline */
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #e9f2ef;
+      color: #0b5340;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+
+    /* Print to PDF support */
+    @media print {
+      body {
+        background: #fff;
+        height: auto;
+        width: auto;
+        overflow: visible;
+        display: block;
+      }
+      .controls-bar, .overview-modal {
+        display: none !important;
+      }
+      .deck-wrapper {
+        width: 100%;
+        height: auto;
+        box-shadow: none;
+        border-radius: 0;
+        overflow: visible;
+      }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        height: 100vh;
+        width: 100vw;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="deck-wrapper" id="deck">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide slide-cover active" data-title="Trang bìa">
+      <div class="cover-top">
+        <div class="cover-school">
+          ĐẠI HỌC CÔNG NGHIỆP HÀ NỘI
+          <span>Trường Công nghệ Thông tin và Truyền thông</span>
+        </div>
+        <div class="cover-tag">Học phần: Phát triển dự án CNTT • Lớp 20261IT6071004</div>
+      </div>
+
+      <div class="cover-center">
+        <div class="cover-subtitle">Báo cáo Bài tập lớn &amp; Demo Sản phẩm</div>
+        <h1 class="cover-title">Xây dựng Ứng dụng Web<br/>Đặt lịch học Gia sư Online GS</h1>
+        <p class="cover-desc">
+          Nền tảng kết nối Học viên – Gia sư theo quy trình khép kín: Tìm kiếm, Đặt lịch chống trùng giờ, Thanh toán Sandbox &amp; Phòng học Video trực tuyến, quản lý dự án theo chuẩn Agile Scrum.
+        </p>
+      </div>
+
+      <div class="cover-bottom">
+        <div>
+          <div class="cover-meta-title">Giảng viên hướng dẫn &amp; Thời gian</div>
+          <div><strong>GVHD:</strong> Cô Vũ Thị Dương</div>
+          <div><strong>Thực hiện:</strong> 08/10/2026 – 23/11/2026 (Hà Nội, 2026)</div>
+        </div>
+        <div>
+          <div class="cover-meta-title">Nhóm 08 – Thành viên thực hiện</div>
+          <div class="cover-members">
+            <div>• Nguyễn Ngọc Thiện (PO) – 2024603182</div>
+            <div>• Nguyễn Hoàng Hải (SM) – 2024603477</div>
+            <div>• Nguyễn Đặng Nhân – 2024603434</div>
+            <div>• Nguyễn Tiến Thành – 2024604206</div>
+            <div>• Nguyễn Hữu Phượng – 2024603272</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: BỐI CẢNH & MỤC TIÊU -->
+    <section class="slide" data-title="Lý do chọn đề tài &amp; Mục tiêu">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-kicker">Chương 1 • Tổng quan dự án</span>
+          <h2 class="slide-title">Bài toán thực tế &amp; Mục tiêu Dự án</h2>
+        </div>
+        <div class="brand-badge"><span class="brand-dot"></span>GS Online</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-title">3 Khó khăn trong kết nối gia sư hiện nay</div>
+            <ul class="clean-list">
+              <li><strong>Khó chọn đúng gia sư:</strong> Hồ sơ phân tán qua mạng xã hội/nhóm chat, thiếu kiểm duyệt năng lực, học phí và lịch dạy không minh bạch.</li>
+              <li><strong>Khó sắp xếp lịch học:</strong> Thỏa thuận thủ công qua tin nhắn dễ dẫn đến trùng khung giờ, nhầm giờ hoặc bỏ lỡ buổi học.</li>
+              <li><strong>Thanh toán &amp; học phân tán:</strong> Đóng học phí thủ công, dạy qua công cụ video rời rạc gây khó giữ chỗ và khó theo dõi tiến độ.</li>
+            </ul>
+          </div>
+
+          <div class="card-primary">
+            <div class="card-title">Giải pháp của hệ thống GS</div>
+            <p class="card-text">
+              Gom trọn luồng <strong>Tìm gia sư → Đặt lịch → Thanh toán → Phòng học Video</strong> vào một nền tảng duy nhất, có <strong>Quản trị viên kiểm duyệt hồ sơ</strong> trước khi hiển thị công khai.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <div class="card-white" style="flex:1;">
+            <div class="card-title">8 Mục tiêu định lượng (MT1 – MT8)</div>
+            <table class="data-table">
+              <thead>
+                <tr><th>Mã</th><th>Tiêu chí đo lường cốt lõi</th><th>US</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>MT1</strong></td><td>Băm mật khẩu, khóa 15' sau 5 lần sai, token reset 30' dùng 1 lần</td><td>US01, 02</td></tr>
+                <tr><td><strong>MT2</strong></td><td>Upload JPG/PNG/PDF ≤ 5MB; chỉ hồ sơ <em>Đã duyệt</em> hiển thị</td><td>US03, 04, 06</td></tr>
+                <tr><td><strong>MT3</strong></td><td>100% HTTPS/HSTS, sai vai trò trả 403, mọi POST có Anti-Forgery</td><td>US19</td></tr>
+                <tr><td><strong>MT4</strong></td><td>Lọc đa điều kiện, phân trang 10/trang, phản hồi ≤ 2s (500 hồ sơ)</td><td>US05</td></tr>
+                <tr><td><strong>MT5</strong></td><td>Không chồng lấn lịch, chống đặt trùng đồng thời, tự hủy sau 24h</td><td>US07, 08, 09</td></tr>
+                <tr><td><strong>MT6–7</strong></td><td>Thanh toán sandbox xác thực chữ ký; phòng video riêng vào trước 10'</td><td>US12, 14</td></tr>
+                <tr><td><strong>MT8</strong></td><td>0 lỗi Critical/High, 100% đạt AC, UAT ≥ 5 người dùng</td><td>US20</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Nhóm 08 • Phát triển dự án CNTT</span>
+        <span>Slide 2 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: CƠ CẤU NHÓM & QUY TRÌNH SCRUM -->
+    <section class="slide" data-title="Cơ cấu nhóm &amp; Năng lực Scrum">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-kicker">Chương 1 &amp; 2 • Tổ chức thực hiện</span>
+          <h2 class="slide-title">Cơ cấu Nhóm Scrum &amp; Năng lực Phát triển</h2>
+        </div>
+        <div class="brand-badge"><span class="brand-dot"></span>Agile Scrum</div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 16px;">
+        <div class="stat-box">
+          <div class="stat-val">5 TV</div>
+          <div class="stat-lbl">Nhân sự nhóm (SV1–SV5)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">138,75h</div>
+          <div class="stat-lbl">Năng lực ròng / Sprint (~34,7 SP)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">29–31 SP</div>
+          <div class="stat-lbl">Mức cam kết / Sprint (84–89%)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">1 SP = 4h</div>
+          <div class="stat-lbl">Quy đổi Planning Poker</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card-white">
+          <div class="card-title">Phân công vai trò (Bảng 1.1)</div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Mã</th><th>Họ và tên</th><th>Vai trò Scrum</th><th>Trọng tâm công việc</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>SV1</strong></td><td>Nguyễn Ngọc Thiện</td><td>Product Owner</td><td>Product Backlog, Kiểm thử</td></tr>
+              <tr><td><strong>SV2</strong></td><td>Nguyễn Hoàng Hải</td><td>Scrum Master</td><td>Điều phối Scrum, DevOps, Tài liệu</td></tr>
+              <tr><td><strong>SV3</strong></td><td>Nguyễn Hữu Phượng</td><td>Developer</td><td>Back-end (Controller / Service)</td></tr>
+              <tr><td><strong>SV4</strong></td><td>Nguyễn Đặng Nhân</td><td>Developer</td><td>Front-end (Razor View / UI)</td></tr>
+              <tr><td><strong>SV5</strong></td><td>Nguyễn Tiến Thành</td><td>Developer</td><td>Cơ sở dữ liệu, Back-end / Job</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Các sự kiện &amp; Definition of Done (DoD)</div>
+          <ul class="clean-list">
+            <li><strong>Sprint Planning (≤ 2h):</strong> PO đề xuất Sprint Goal, ước lượng Planning Poker, chọn story theo năng lực.</li>
+            <li><strong>Daily Scrum (15'):</strong> Cập nhật tiến độ, phát hiện sớm vướng mắc (theo dõi qua Excel &amp; README).</li>
+            <li><strong>Sprint Review &amp; Retrospective:</strong> Demo phần đã Done cuối mỗi Sprint, rút kinh nghiệm cải tiến.</li>
+            <li><strong>Definition of Done:</strong> Code build thành công, đạt 100% Acceptance Criteria, test case Passed, 0 lỗi Critical/High, mọi form POST có Anti-Forgery Token &amp; mật khẩu băm.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Nhóm 08 • Phát triển dự án CNTT</span>
+        <span>Slide 3 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: KIẾN TRÚC & CÔNG NGHỆ -->
+    <section class="slide" data-title="Kiến trúc &amp; Công nghệ hệ thống">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-kicker">Chương 1 &amp; Mã nguồn • GiaSuOnline.Web</span>
+          <h2 class="slide-title">Kiến trúc Hệ thống &amp; Công nghệ triển khai</h2>
+        </div>
+        <div class="brand-badge"><span class="brand-dot"></span>.NET 10 MVC</div>
+      </div>
+
+      <div class="arch-flow" style="margin-bottom: 18px;">
+        <div class="arch-node">
+          <strong>Trình duyệt</strong>
+          <span>Razor + Bootstrap 5 + JS</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <strong>ASP.NET Core MVC</strong>
+          <span>HTTPS • Controllers • Auth</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <strong>Service &amp; Jobs</strong>
+          <span>Scheduling • Search • Outbox</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <strong>EF Core 10 &amp; Identity</strong>
+          <span>ORM • Migrations • Hash</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <strong>SQL Server Express</strong>
+          <span>(Hỗ trợ SQLite chạy thử)</span>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">Front-end &amp; UI</div>
+          <ul class="clean-list">
+            <li><strong>Razor Views + Bootstrap:</strong> Render phía server, không cần build Node.js, cài đặt gọn nhẹ.</li>
+            <li><strong>Responsive Design:</strong> Tương thích PC &amp; Mobile (`site.css`, `site.js`).</li>
+            <li><strong>Múi giờ chuẩn hóa:</strong> Lưu <code>UTC</code> trong DB, hiển thị <code>UTC+7</code> qua <code>VietnamTime</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Back-end &amp; Nghiệp vụ</div>
+          <ul class="clean-list">
+            <li><strong>Controllers:</strong> <code>Account</code>, <code>TutorProfiles</code>, <code>Tutors</code>, <code>Availability</code>, <code>Bookings</code>, <code>Admin</code>.</li>
+            <li><strong>Services:</strong> <code>ProfileService</code>, <code>SchedulingService</code>, <code>TutorSearchService</code>, <code>UploadStore</code>.</li>
+            <li><strong>Background Job:</strong> <code>BookingMaintenance</code> quét booking hết hạn 24h &amp; gửi email Outbox.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Tích hợp &amp; Kiểm thử</div>
+          <ul class="clean-list">
+            <li><strong>Email SMTP:</strong> MailKit qua Gmail SMTP (có chế độ <code>-PickupEmail</code> lưu file local).</li>
+            <li><strong>Payments &amp; Video:</strong> Module <code>Integrations/Payments</code> &amp; <code>Video</code> sẵn sàng cho Sprint 3.</li>
+            <li><strong>xUnit Tests:</strong> UnitTests + IntegrationTests trên SQLite in-memory &amp; SQL Server.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Nhóm 08 • Phát triển dự án CNTT</span>
+        <span>Slide 4 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: PRODUCT ROADMAP & BACKLOG -->
+    <section class="slide" data-title="Product Roadmap &amp; Backlog">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-kicker">Chương 2 • Lập kế hoạch dự án</span>
+          <h2 class="slide-title">Product Roadmap &amp; Phân bổ User Story</h2>
+        </div>
+        <div class="brand-badge"><span class="brand-dot"></span>89 / 122 SP</div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 16px;">
+        <div class="card-white">
+          <div class="card-title">Sprint 0 <span class="pill pill-gray">08/10–14/10</span></div>
+          <p class="card-text">Đề xuất dự án, Product Backlog (20 US), Story Map, dựng môi trường .NET 10 &amp; Git.</p>
+        </div>
+        <div class="card-primary">
+          <div class="card-title">Sprint 1 <span class="pill pill-green">31 SP • Done</span></div>
+          <p class="card-text"><strong>15/10–29/10:</strong> US01, US02, US03, US04, US06, US19 (Tài khoản, Hồ sơ, Duyệt, Bảo mật).</p>
+        </div>
+        <div class="card-primary">
+          <div class="card-title">Sprint 2 (V1.0) <span class="pill pill-green">29 SP • Done</span></div>
+          <p class="card-text"><strong>30/10–12/11:</strong> US05, US07, US08, US09 (Tìm kiếm, Lịch rảnh, Đặt lịch, Xác nhận). Tag <code>v1.0</code>.</p>
+        </div>
+        <div class="card-white" style="border-color: #fcd34d; background: #fffbeb;">
+          <div class="card-title" style="color:#92400e;">Sprint 3 (V2.0) <span class="pill pill-amber">29 SP • Kế hoạch</span></div>
+          <p class="card-text"><strong>15/11–25/11:</strong> US12 (Thanh toán sandbox), US14 (Video Jitsi), US20 (UAT &amp; Triển khai).</p>
+        </div>
+      </div>
+
+      <div class="card-white" style="flex:1;">
+        <div class="card-title">Tổng hợp Product Backlog (4 Theme • 8 Epic • 20 User Story)</div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Theme</th><th>Epic</th><th>User Story cam kết (13 US – 89 SP)</th><th>Mở rộng chưa cam kết (7 US – 33 SP)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>T1. Người dùng &amp; Hồ sơ</strong></td>
+              <td>E1. Tài khoản • E7. Quản trị</td>
+              <td>US01 (5), US02 (5), US03 (8), US04 (5)</td>
+              <td>US17 Quản lý user/môn (5), US18 Báo cáo (5)</td>
+            </tr>
+            <tr>
+              <td><strong>T2. Tìm &amp; Đặt lịch</strong></td>
+              <td>E2. Tìm kiếm • E3. Lịch &amp; Đặt</td>
+              <td>US05 (8), US06 (3), US07 (8), US08 (8), US09 (5)</td>
+              <td>US10 Hủy/đổi lịch (5), US11 Lịch cá nhân (5)</td>
+            </tr>
+            <tr>
+              <td><strong>T3. Thanh toán &amp; Học</strong></td>
+              <td>E4. Thanh toán • E5. Học online</td>
+              <td>US12 Thanh toán (13), US14 Phòng học video (8)</td>
+              <td>US13 Lịch sử GD &amp; hoàn tiền (5)</td>
+            </tr>
+            <tr>
+              <td><strong>T4. Chất lượng nền tảng</strong></td>
+              <td>E6. Đánh giá • E8. Phi chức năng</td>
+              <td>US19 Bảo mật (5), US20 Kiểm thử &amp; UAT (8)</td>
+              <td>US15 Đánh giá (3), US16 Nhắc lịch (5)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="slide-footer">
+        <span>Nhóm 08 • Phát triển dự án CNTT</span>
+        <span>Slide 5 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: QUẢN LÝ RỦI RO & MỨC ƯU TIÊN -->
+    <section class="slide" data-title="Quản lý Rủi ro &amp; MoSCoW">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-kicker">Chương 2 • Kiểm soát dự án</span>
+          <h2 class="slide-title">Ưu tiên MoSCoW &amp; Quản lý Rủi ro</h2>
+        </div>
+        <div class="brand-badge"><span class="brand-dot"></span>Risk Control</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-title">Phân loại ưu tiên MoSCoW (122 SP)</div>
+            <ul class="clean-list">
+              <li><span class="pill pill-green">Must have (86 SP – 12 US)</span> Các chức năng cốt lõi bắt buộc có trong V1.0 &amp; V2.0.</li>
+              <li><span class="pill pill-blue">Should have (13 SP – 3 US)</span> US06 (đã làm ở S1), US10 (Hủy/đổi), US16 (Nhắc lịch).</li>
+              <li><span class="pill pill-amber">Could have (13 SP – 3 US)</span> US11 (Lịch cá nhân), US13 (Hoàn tiền), US15 (Đánh giá).</li>
+              <li><span class="pill pill-gray">Won't have (10 SP – 2 US)</span> US17 (Quản lý danh mục), US18 (Báo cáo doanh thu).</li>
+            </ul>
+          </div>
+
+          <div class="card-primary">
+            <div class="card-title">Điểm nhấn kỹ thuật từ Rủi ro R3</div>
+            <p class="card-text">
+              Để triệt tiêu rủi ro <strong>đặt trùng khung giờ</strong> khi nhiều học viên bấm đặt cùng lúc, nhóm áp dụng kết hợp <strong>Transaction</strong> + <strong>Khóa ghi theo gia sư (<code>ScheduleRevision</code>)</strong> + <strong>Unique Filtered Index</strong> trên <code>SlotId</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="card-white">
+          <div class="card-title">Bảng theo dõi Rủi ro trọng tâm (Bảng 2.3)</div>
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Rủi ro</th><th>Mức độ</th><th>Biện pháp ứng phó</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>R1</strong></td><td>Trễ tiến độ do lịch thi/đồ án</td><td><span class="pill pill-amber">TB / Cao</span></td><td>Giới hạn tải &lt; 100h/Sprint, Daily Scrum 15', có người dự phòng</td></tr>
+              <tr><td><strong>R2</strong></td><td>Cổng thanh toán sandbox lỗi</td><td><span class="pill pill-red">Cao / Cao</span></td><td>Nghiên cứu sớm, chuẩn bị phương án giả lập cổng thanh toán</td></tr>
+              <tr><td><strong>R3</strong></td><td>Đặt trùng khung giờ đồng thời</td><td><span class="pill pill-amber">TB / Cao</span></td><td>Transaction + <code>ScheduleRevision</code> + Unique Index; test đồng thời</td></tr>
+              <tr><td><strong>R4</strong></td><td>Rò rỉ dữ liệu / khóa bí mật</td><td><span class="pill pill-green">Thấp / Cao</span></td><td>HTTPS, User Secrets / DPAPI, không log thông tin nhạy cảm</td></tr>
+              <tr><td><strong>R5</strong></td><td>Xung đột mã nguồn 5 người</td><td><span class="pill pill-amber">TB / TB</span></td><td>Nhánh feature + Pull Request + phân chia module rõ</td></tr>
+              <tr><td><strong>R6</strong></td><td>Thay đổi yêu cầu giữa chừng</td><td><span class="pill pill-amber">TB / TB</span></td><td>PO ghi nhận vào Product Backlog, chỉ đưa vào Sprint kế tiếp</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Nhóm 08 • Phát triển dự án CNTT</span>
+        <span>Slide 6 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: SPRINT 1 & BURNDOWN -->
+    <section class="slide" data-title="Kết quả Sprint 1 &amp; Burndown">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-kicker">Chương 2 • Thực hiện Sprint 1 (15/10 – 29/10/2026)</span>
+          <h2 class="slide-title">Sprint 1: Tài khoản, Hồ sơ Gia sư &amp; Bảo mật</h2>
+        </div>
+        <div class="brand-badge"><span class="brand-dot"></span>31 SP • 100% Done</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="col-stack">
+          <div class="card-white" style="flex:1;">
+            <div class="card-title">6 User Story hoàn thành (Demo 31/10/2026)</div>
+            <ul class="clean-list">
+              <li><strong>US01 – Đăng ký (5 SP):</strong> Phân vai trò Student/Tutor, băm mật khẩu Identity, gửi email xác nhận qua Gmail SMTP.</li>
+              <li><strong>US02 – Đăng nhập &amp; Reset MK (5 SP):</strong> Khóa 15 phút sau 5 lần sai, token đặt lại mật khẩu hết hạn sau 30 phút (dùng 1 lần).</li>
+              <li><strong>US03 – Hồ sơ gia sư 3 bước (8 SP):</strong> Ảnh, giới thiệu, môn dạy, học phí, chứng chỉ (JPG/PNG/PDF ≤ 5MB); sửa hồ sơ tự quay về <em>Chờ duyệt</em>.</li>
+              <li><strong>US04 – Duyệt hồ sơ (5 SP):</strong> Admin duyệt/từ chối (bắt buộc nhập lý do) và gửi email thông báo kết quả.</li>
+              <li><strong>US06 – Xem chi tiết gia sư (3 SP):</strong> Hiển thị công khai hồ sơ đã duyệt, trả về <code>404</code> nếu chưa duyệt.</li>
+              <li><strong>US19 – Bảo mật nền tảng (5 SP):</strong> HTTPS/HSTS, CSRF token, chống XSS/SQLi, trang lỗi 403/404.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <div class="card-white" style="flex:1; justify-content: space-between;">
+            <div class="card-title">Biểu đồ Burndown Sprint 1 (124h → 0h)</div>
+            <svg viewBox="0 0 460 220" style="width:100%; height:auto;">
+              <!-- Grid lines -->
+              <line x1="45" y1="20" x2="440" y2="20" stroke="#e5e7eb" stroke-dasharray="3"/>
+              <line x1="45" y1="60" x2="440" y2="60" stroke="#e5e7eb" stroke-dasharray="3"/>
+              <line x1="45" y1="100" x2="440" y2="100" stroke="#e5e7eb" stroke-dasharray="3"/>
+              <line x1="45" y1="140" x2="440" y2="140" stroke="#e5e7eb" stroke-dasharray="3"/>
+              <line x1="45" y1="185" x2="440" y2="185" stroke="#9ca3af" stroke-width="1.5"/>
+              <line x1="45" y1="15" x2="45" y2="185" stroke="#9ca3af" stroke-width="1.5"/>
+              <!-- Y labels -->
+              <text x="10" y="24" font-size="10" fill="#6b7280">125h</text>
+              <text x="10" y="64" font-size="10" fill="#6b7280">95h</text>
+              <text x="10" y="104" font-size="10" fill="#6b7280">60h</text>
+              <text x="10" y="144" font-size="10" fill="#6b7280">30h</text>
+              <text x="20" y="188" font-size="10" fill="#6b7280">0h</text>
+              <!-- X labels -->
+              <text x="45" y="202" font-size="10" fill="#6b7280">D1</text>
+              <text x="155" y="202" font-size="10" fill="#6b7280">D5</text>
+              <text x="265" y="202" font-size="10" fill="#6b7280">D9</text>
+              <text x="375" y="202" font-size="10" fill="#6b7280">D13</text>
+              <text x="425" y="202" font-size="10" fill="#6b7280">D15</text>
+              <!-- Ideal line -->
+              <polyline fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-dasharray="5,4"
+                points="45,22 435,185" />
+              <!-- Actual line -->
+              <polyline fill="none" stroke="#0f6d55" stroke-width="3"
+                points="45,24 73,35 101,44 129,56 157,70 185,84 213,99 241,114 269,122 297,136 325,150 353,161 381,170 409,181 435,185" />
+              <!-- Legend -->
+              <line x1="270" y1="22" x2="292" y2="22" stroke="#3b82f6" stroke-width="2.5" stroke-dasharray="5,4"/>
+              <text x="298" y="26" font-size="11" fill="#374151">Lý tưởng</text>
+              <line x1="360" y1="22" x2="382" y2="22" stroke="#0f6d55" stroke-width="3"/>
+              <text x="388" y="26" font-size="11" fill="#374151">Thực tế</text>
+            </svg>
+            <div class="card-primary" style="padding:10px 14px;">
+              <div class="card-text" style="font-size:13px;">
+                <strong>Sprint 1 Retrospective:</strong> Tỷ lệ hoàn thành task đúng hạn <strong>100%</strong>, số lỗi tồn đọng: <strong>0</strong>. Nhóm giữ nguyên nhịp độ cho Sprint 2.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Nhóm 08 • Phát triển dự án CNTT</span>
+        <span>Slide 7 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: SPRINT 2 & RELEASE V1.0 -->
+    <section class="slide" data-title="Kết quả Sprint 2 &amp; Phát hành V1.0">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-kicker">Chương 2 • Thực hiện Sprint 2 (30/10 – 12/11/2026)</span>
+          <h2 class="slide-title">Sprint 2 &amp; Phát hành V1.0: Tìm kiếm &amp; Đặt lịch</h2>
+        </div>
+        <div class="brand-badge"><span class="brand-dot"></span>Tag v1.0 • 29 SP</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">US05 – Tìm kiếm &amp; Lọc gia sư (8 SP)</div>
+          <ul class="clean-list">
+            <li>Truy vấn LINQ động kết hợp: từ khóa, môn học, khoảng học phí, đánh giá tối thiểu, ngôn ngữ; phân trang 10 gia sư/trang.</li>
+            <li>Đánh Index trên <code>HourlyRate</code>, <code>TeachingLanguage</code>, <code>Status</code>, <code>SubjectId</code>.</li>
+            <li><strong>Đo hiệu năng thực tế (500 hồ sơ mẫu):</strong> tối đa <strong>445,8 ms</strong> qua HTTP (mục tiêu ≤ 2.000 ms).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">US07 – Thiết lập Lịch rảnh (8 SP)</div>
+          <ul class="clean-list">
+            <li>Gia sư thêm/sửa/xóa khung giờ rảnh trên lịch tuần (<code>AvailabilitySlots</code>).</li>
+            <li>Chuẩn hóa lưu trữ <code>UTC</code>, tự động chuyển <code>UTC+7</code> khi hiển thị.</li>
+            <li>Chặn tạo khung giờ quá khứ, chặn chồng lấn thời gian và khóa sửa/xóa khi khung giờ đã có học viên đặt.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">US08 – Đặt lịch &amp; Chống Race Condition (8 SP)</div>
+          <ul class="clean-list">
+            <li>Lưu snapshot học phí/thời gian tại thời điểm đặt vào bảng <code>Booking</code>.</li>
+            <li>Xử lý đặt trùng đồng thời bằng <strong>Transaction + Khóa ghi <code>ScheduleRevision</code> + Unique Filtered Index</strong> trên <code>SlotId</code>.</li>
+            <li>Hàng đợi email <code>BookingEmails</code> (Outbox Pattern) lưu cùng transaction, đảm bảo không mất thông báo.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">US09 – Xác nhận/Từ chối &amp; Tự hủy 24h (5 SP)</div>
+          <ul class="clean-list">
+            <li>Gia sư chấp nhận → <code>Confirmed</code>; từ chối → <code>Rejected</code> và mở lại khung giờ ngay lập tức.</li>
+            <li><strong><code>BookingMaintenance</code> (HostedService):</strong> Quét định kỳ 30 giây/lần (và xử lý bù khi khởi động), tự động hủy các booking <code>Pending</code> quá 24 giờ sang <code>Expired</code> và mở lại slot.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Nhóm 08 • Phát triển dự án CNTT</span>
+        <span>Slide 8 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: BẢO MẬT & THIẾT KẾ CSDL -->
+    <section class="slide" data-title="Bảo mật &amp; Cơ sở dữ liệu">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-kicker">Kiến trúc dữ liệu &amp; An toàn thông tin</span>
+          <h2 class="slide-title">Thiết kế CSDL &amp; 5 Lớp Bảo mật Ứng dụng</h2>
+        </div>
+        <div class="brand-badge"><span class="brand-dot"></span>Security First</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card-white">
+          <div class="card-title">Các bảng dữ liệu lõi (SQL Server)</div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Bảng</th><th>Vai trò &amp; Ràng buộc chính</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>AspNetUsers / Roles</code></td><td>Tài khoản, PasswordHash, LockoutEnd, vai trò Student/Tutor/Admin</td></tr>
+              <tr><td><code>TutorProfile</code></td><td>Hồ sơ, HourlyRate, Status (Pending/Approved/Rejected), ScheduleRevision</td></tr>
+              <tr><td><code>Subject / TutorSubject</code></td><td>Danh mục môn học &amp; liên kết nhiều–nhiều với gia sư</td></tr>
+              <tr><td><code>Certificate</code></td><td>Thông tin chứng chỉ (file lưu ngoài <code>wwwroot</code>)</td></tr>
+              <tr><td><code>AvailabilitySlots</code></td><td>Khung giờ rảnh UTC, cờ <code>IsBooked</code>, xóa mềm <code>IsDeleted</code></td></tr>
+              <tr><td><code>Booking &amp; BookingEmails</code></td><td>Đơn đặt lịch (snapshot giá/giờ) + hàng đợi Outbox email</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">5 Lớp Bảo mật đã kiểm chứng trong Code</div>
+          <ul class="clean-list">
+            <li><strong>1. Xác thực &amp; Brute-force:</strong> ASP.NET Core Identity băm mật khẩu chuẩn PBKDF2, khóa tài khoản 15 phút sau 5 lần đăng nhập sai.</li>
+            <li><strong>2. Phân quyền chặt chẽ:</strong> <code>[Authorize(Roles = "...")]</code> bảo vệ từng controller/action; truy cập trái quyền trả HTTP <code>403</code>, hồ sơ chưa duyệt trả <code>404</code>.</li>
+            <li><strong>3. Phòng chống lỗ hổng Web:</strong> Bắt buộc HTTPS + HSTS; Anti-Forgery Token mọi form POST (chống CSRF); Razor HTML Encoding (chống XSS); EF Core Parameterized Query (chống SQLi).</li>
+            <li><strong>4. Bảo mật Upload (<code>UploadStore</code>):</strong> Kiểm tra <strong>Magic Bytes</strong> thực tế của file (chặn giả mạo đuôi <code>.exe</code> thành <code>.jpg</code>), giới hạn 5MB, đổi tên ngẫu nhiên, chặn Path Traversal (<code>../</code>).</li>
+            <li><strong>5. Quản lý bí mật:</strong> Mật khẩu SMTP mã hóa bằng Windows DPAPI / biến môi trường, không lưu secret trên GitHub.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Nhóm 08 • Phát triển dự án CNTT</span>
+        <span>Slide 9 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: KẾT QUẢ KIỂM THỬ -->
+    <section class="slide" data-title="Kết quả Kiểm thử thực tế">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-kicker">Chương 3 &amp; Báo cáo Kiểm thử • 15/11/2026</span>
+          <h2 class="slide-title">Kết quả Kiểm thử Tự động &amp; Hiệu năng</h2>
+        </div>
+        <div class="brand-badge"><span class="brand-dot"></span>71 / 71 Passed</div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 16px;">
+        <div class="stat-box">
+          <div class="stat-val">71 / 71</div>
+          <div class="stat-lbl">Tổng Test Case Passed (100%)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">22</div>
+          <div class="stat-lbl">Unit Tests (<code>UnitTests</code>)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">49</div>
+          <div class="stat-lbl">Integration &amp; Security Tests</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">445,8 ms</div>
+          <div class="stat-lbl">Tìm kiếm 500 hồ sơ (≤ 2s)</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card-white">
+          <div class="card-title">Bộ Kiểm thử Đơn vị (<code>GiaSuOnline.UnitTests</code>)</div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Module</th><th>Số TC</th><th>Nội dung kiểm chứng</th><th>Kết quả</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>VietnamTime</code></td><td>6</td><td>Chuyển đổi UTC ↔ UTC+7, định dạng ngày, ánh xạ trạng thái</td><td><span class="pill pill-green">6/6 Pass</span></td></tr>
+              <tr><td><code>Pricing</code></td><td>4</td><td>Tính học phí tròn giờ, lẻ 45'/90', làm tròn 2 chữ số</td><td><span class="pill pill-green">4/4 Pass</span></td></tr>
+              <tr><td><code>UploadStore</code></td><td>8</td><td>File rỗng, &gt;5MB, Magic Bytes JPG/PNG/PDF, Path Traversal</td><td><span class="pill pill-green">8/8 Pass</span></td></tr>
+              <tr><td><code>BookingValidation</code></td><td>4</td><td>Khởi tạo Booking/Slot/Email, thuật toán kiểm tra chồng lấn</td><td><span class="pill pill-green">4/4 Pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-white">
+          <div class="card-title">Bộ Kiểm thử Tích hợp &amp; Hồi quy (<code>IntegrationTests</code>)</div>
+          <ul class="clean-list">
+            <li><strong>Sprint 1 (Auth, Profile, Security):</strong> Đăng ký, Lockout 5 lần, Reset token 1 lần, chống CSRF/XSS/SQLi/Leo thang quyền, duyệt hồ sơ, 404 hồ sơ chưa duyệt.</li>
+            <li><strong>Sprint 2 (Search, Slot, Booking):</strong> Lọc đa điều kiện, chặn chồng lấn, đặt lịch đồng thời trên SQL Server (chỉ 1 người thành công), tự hủy quá 24h &amp; Outbox email.</li>
+            <li><strong>Kiểm chứng hồi quy V1.0:</strong> Đạt <strong>38/38</strong> kịch bản tích hợp; 2 test đồng thời chuyên biệt cho SQL Server chạy đạt khi kết nối SQL Server Express.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Nhóm 08 • Phát triển dự án CNTT</span>
+        <span>Slide 10 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: KẾ HOẠCH SPRINT 3 & TRIỂN KHAI -->
+    <section class="slide" data-title="Kế hoạch Sprint 3 (V2.0) &amp; Cài đặt">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-kicker">Chương 2 &amp; 3 • Hoàn thiện &amp; Phát hành</span>
+          <h2 class="slide-title">Kế hoạch Sprint 3 (V2.0) &amp; Hướng dẫn Vận hành</h2>
+        </div>
+        <div class="brand-badge"><span class="brand-dot"></span>Release V2.0</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="col-stack">
+          <div class="card-primary">
+            <div class="card-title">Phạm vi Sprint 3 – Phát hành V2.0 (29 SP)</div>
+            <ul class="clean-list">
+              <li><strong>US12 – Thanh toán Online Sandbox (13 SP):</strong> Tích hợp VNPay/MoMo sandbox, xác thực chữ ký IPN, xử lý idempotent (mỗi giao dịch 1 lần), cấp biên lai.</li>
+              <li><strong>US14 – Phòng học Video Jitsi (8 SP):</strong> Mỗi booking <em>Đã thanh toán</em> có 1 phòng mã ngẫu nhiên; kiểm tra quyền &amp; mở phòng từ trước 10 phút đến hết giờ.</li>
+              <li><strong>US20 – Kiểm thử tổng, UAT &amp; Triển khai (8 SP):</strong> Chạy IT01–IT10, ST01–ST05, UAT với ≥ 5 người dùng thật, triển khai HTTPS &amp; tài liệu hướng dẫn.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <div class="card-white" style="flex:1;">
+            <div class="card-title">Triển khai &amp; Chạy thử nhanh (PowerShell Scripts)</div>
+            <p class="card-text" style="margin-bottom:6px;">Nhóm tự động hóa toàn bộ quá trình cài đặt trên Windows:</p>
+            <ul class="clean-list">
+              <li><strong>Cài đặt &amp; Migration:</strong> <code>.\scripts\Setup.ps1</code> (tự tải .NET 10 SDK nếu thiếu, build &amp; tạo DB <code>GiaSuOnlineGS</code>).</li>
+              <li><strong>Cấu hình Email:</strong> <code>.\scripts\Configure-Smtp.ps1</code> hoặc chạy chế độ lưu file không cần mạng <code>-PickupEmail</code>.</li>
+              <li><strong>Khởi chạy &amp; Demo:</strong> <code>.\scripts\Start.ps1 -CreateAdmin</code> (hỗ trợ <code>-Sqlite</code> khi máy chưa có SQL Server).</li>
+              <li><strong>Truy cập cục bộ:</strong> <code>https://localhost:7043</code> (HTTP 5043 tự chuyển hướng HTTPS).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Nhóm 08 • Phát triển dự án CNTT</span>
+        <span>Slide 11 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: KẾT LUẬN & HƯỚNG PHÁT TRIỂN -->
+    <section class="slide" data-title="Kết luận &amp; Hướng phát triển">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-kicker">Tổng kết dự án</span>
+          <h2 class="slide-title">Kết quả đạt được, Hạn chế &amp; Hướng phát triển</h2>
+        </div>
+        <div class="brand-badge"><span class="brand-dot"></span>Nhóm 08</div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 16px;">
+        <div class="card-primary">
+          <div class="card-title">Kết quả đạt được</div>
+          <ul class="clean-list">
+            <li>Vận dụng đầy đủ Agile Scrum (Backlog, Planning Poker, Burndown, Review, Retro).</li>
+            <li>Phát hành V1.0 với luồng Đăng ký → Hồ sơ → Duyệt → Tìm kiếm → Đặt lịch → Xác nhận chạy thông suốt.</li>
+            <li>Đạt <strong>71/71</strong> test case tự động, hiệu năng tìm kiếm &lt; 0,5s.</li>
+          </ul>
+        </div>
+
+        <div class="card-white">
+          <div class="card-title" style="color:#b45309;">Hạn chế còn tồn tại</div>
+          <ul class="clean-list">
+            <li>Giao diện tổng thể còn đơn điệu, chưa có E2E UI test tự động.</li>
+            <li>Cấu hình Gmail SMTP lưu cục bộ bằng DPAPI trên từng máy.</li>
+            <li>Chưa hoàn thiện 7 US mở rộng; quy trình PR review Sprint 1–2 chưa thực hiện đầy đủ.</li>
+          </ul>
+        </div>
+
+        <div class="card-white">
+          <div class="card-title">Hướng phát triển tiếp theo</div>
+          <ul class="clean-list">
+            <li>Hoàn tất V2.0 (Thanh toán Sandbox &amp; Phòng học Jitsi) + UAT.</li>
+            <li>Triển khai các US ưu tiên: <strong>US10</strong> (Hủy/đổi lịch), <strong>US16</strong> (Nhắc lịch), <strong>US15</strong> (Đánh giá gia sư).</li>
+            <li>Thiết lập CI/CD GitHub Actions &amp; nâng cấp thanh toán thật.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="flex-direction: row; align-items: center; justify-content: space-between; background: #0f6d55; color: #fff; border: none; padding: 18px 26px;">
+        <div>
+          <div style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">Xin trân trọng cảm ơn Cô Vũ Thị Dương và các bạn đã lắng nghe!</div>
+          <div style="font-size: 13.5px; opacity: 0.9;">Nhóm 08 – Lớp 20261IT6071004 • Sẵn sàng Demo trực tiếp hệ thống &amp; giải đáp câu hỏi (Q&amp;A)</div>
+        </div>
+        <div style="font-size: 28px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 10px 20px; border-radius: 10px;">
+          Q &amp; A
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Nhóm 08 • Phát triển dự án CNTT</span>
+        <span>Slide 12 / 12</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Presentation Controls -->
+  <div class="controls-bar">
+    <button class="ctrl-btn" id="btnPrev" title="Slide trước (←)">◀ Trước</button>
+    <span id="slideCounter">1 / 12</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width: 8.33%;"></div>
+    </div>
+    <button class="ctrl-btn" id="btnNext" title="Slide tiếp (→ / Space)">Tiếp ▶</button>
+    <button class="ctrl-btn" id="btnOverview" title="Danh sách slide (G)">Mục lục (G)</button>
+    <button class="ctrl-btn" id="btnFullscreen" title="Toàn màn hình (F)">Toàn màn hình (F)</button>
+    <button class="ctrl-btn" onclick="window.print()" title="In hoặc Lưu thành PDF">Xuất PDF</button>
+  </div>
+
+  <!-- Overview Modal -->
+  <div class="overview-modal" id="overviewModal">
+    <div class="overview-header">
+      <h2>Danh sách Slide Thuyết trình (Nhấn Esc để đóng)</h2>
+      <button class="ctrl-btn" id="btnCloseOverview">Đóng ✕</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counterEl = document.getElementById('slideCounter');
+    const progressEl = document.getElementById('progressFill');
+    const overviewModal = document.getElementById('overviewModal');
+    const overviewGrid = document.getElementById('overviewGrid');
+    let current = 0;
+
+    function renderOverview() {
+      overviewGrid.innerHTML = '';
+      slides.forEach((s, idx) => {
+        const item = document.createElement('div');
+        item.className = 'overview-item' + (idx === current ? ' current' : '');
+        item.innerHTML = `<div class="overview-num">Slide ${idx + 1}</div><div class="overview-title">${s.dataset.title || ''}</div>`;
+        item.onclick = () => {
+          goTo(idx);
+          overviewModal.classList.remove('open');
+        };
+        overviewGrid.appendChild(item);
+      });
+    }
+
+    function goTo(index) {
+      if (index < 0) index = 0;
+      if (index >= slides.length) index = slides.length - 1;
+      slides[current].classList.remove('active');
+      current = index;
+      slides[current].classList.add('active');
+      counterEl.textContent = `${current + 1} / ${slides.length}`;
+      progressEl.style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+
+    document.getElementById('btnPrev').onclick = () => goTo(current - 1);
+    document.getElementById('btnNext').onclick = () => goTo(current + 1);
+    document.getElementById('btnOverview').onclick = () => {
+      renderOverview();
+      overviewModal.classList.add('open');
+    };
+    document.getElementById('btnCloseOverview').onclick = () => overviewModal.classList.remove('open');
+    document.getElementById('btnFullscreen').onclick = () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (overviewModal.classList.contains('open')) {
+        if (e.key === 'Escape' || e.key.toLowerCase() === 'g') {
+          overviewModal.classList.remove('open');
+        }
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        goTo(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goTo(current - 1);
+      } else if (e.key.toLowerCase() === 'g') {
+        renderOverview();
+        overviewModal.classList.add('open');
+      } else if (e.key.toLowerCase() === 'f') {
+        document.getElementById('btnFullscreen').click();
+      }
+    });
+  </script>
+</body>
+</html>

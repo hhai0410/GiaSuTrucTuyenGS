@@ -40,60 +40,93 @@ flowchart LR
 | Git/GitHub | Quản lý lịch sử mã nguồn, phối hợp và review | Không cần khi chỉ chạy bản đã tải về |
 | Trello/Jira | Quản lý công việc nhóm | Không cần; bỏ qua theo lựa chọn nhóm |
 
-Chi tiết ví dụ “bấm Lưu hồ sơ → Controller → Service → SQL → Razor” ở [HOW_IT_WORKS](docs/design/HOW_IT_WORKS.md). [ERD Sprint 1](database/diagrams/SPRINT_1_ERD.md) mô tả bảng và quan hệ.
+Chi tiết ví dụ “bấm Lưu hồ sơ → Controller → Service → SQL → Razor” ở [kiến trúc và cách đọc dự án](docs/ARCHITECTURE.md). [ERD Sprint 1](database/diagrams/SPRINT_1_ERD.md) mô tả bảng và quan hệ.
 
 <a id="chay-du-an"></a>
-## 2. Chạy trên Windows
+## 2. Hướng dẫn cài đặt và chạy dự án (Windows)
 
-### 2.1. Chuẩn bị lần đầu
+Bạn có thể chọn **1 trong 2 cách** dưới đây tùy vào việc máy đã cài SQL Server Express hay chưa.
 
-- Windows, PowerShell 5.1 hoặc PowerShell 7, Git và trình duyệt Edge/Chrome.
-- SQL Server Express đang hoạt động; biết tên máy chủ và tài khoản có quyền tạo database. SSMS là công cụ quản trị, không thay SQL Server.
-- Internet để tải SDK/thư viện lần đầu. Mã hiện dùng SDK **10.0.403**, EF Core/Identity **10.0.14**.
+### Yêu cầu tối thiểu
+- Hệ điều hành **Windows 10/11**, **PowerShell 5.1** hoặc **PowerShell 7**, **Git** và trình duyệt (Edge/Chrome).
+- Kết nối **Internet** ở lần đầu tiên để tự động tải **.NET 10 SDK (`10.0.403`)** vào thư mục cục bộ `.tools/dotnet` (không cần cài đặt thủ công) và tải các thư viện NuGet.
+
+### Bước 1: Clone mã nguồn về máy
 
 ```powershell
 git clone https://github.com/hhai0410/GiaSuTrucTuyenGS.git
 cd GiaSuTrucTuyenGS
-
-# Chỉ cần trên máy khác LOQ: thay bằng tên SQL Server của máy bạn.
-$env:ConnectionStrings__DefaultConnection = 'Server=TENMAY\SQLEXPRESS;Database=GiaSuOnlineGS;Trusted_Connection=True;TrustServerCertificate=True;Connect Timeout=10'
-
-powershell -ExecutionPolicy Bypass -File .\scripts\Setup.ps1
 ```
 
-Nếu đang ở máy LOQ của nhóm, không đặt dòng connection string mẫu. Mặc định là `LOQ\SQLEXPRESS`, database riêng `GiaSuOnlineGS`, xác thực Windows. `TrustServerCertificate=True` dành cho SQL Server phát triển trên máy; triển khai thực tế cần chứng chỉ SQL Server được tin cậy và cấu hình phù hợp.
+---
 
-Setup tải SDK vào `.tools/dotnet` nếu cần, tải thư viện, build, áp dụng migration vào database và yêu cầu tin cậy chứng chỉ HTTPS phát triển. Bạn tự xác nhận hộp thoại Windows. Nếu máy có SDK khác nhưng không đáp ứng `global.json`, cài .NET SDK 10.0.403 hoặc phiên bản 10.0 mới hơn tương thích.
+### Bước 2: Chọn cách chạy phù hợp
 
-### 2.2. Khởi động
+#### Cách A: Chạy nhanh với SQLite (Khuyên dùng cho người mới / chưa cài SQL Server)
 
-```powershell
-# Trên máy này, nếu bản xem thử nền còn chạy, dừng trước khi biên dịch/chạy lại:
-powershell -ExecutionPolicy Bypass -File .\scripts\Stop-Preview.ps1
+Chế độ này **không cần cài SQL Server** và **không cần cấu hình Gmail**; mọi dữ liệu lưu tại `src/GiaSuOnline.Web/App_Data/gs-dev-v1.db` và email xác nhận được lưu thành file `.txt` trên máy.
 
-# Chạy bình thường
-powershell -ExecutionPolicy Bypass -File .\scripts\Start.ps1
-```
+1. **Chuẩn bị SDK, thư viện và chứng chỉ HTTPS** *(chỉ làm 1 lần đầu)*:
+   - Nếu máy **chưa cài .NET 10 SDK**, chạy lệnh sau để tải SDK và thư viện *(lưu ý: nếu không có SQL Server, script sẽ dừng ở bước cuối `database update` — bạn chỉ cần bỏ qua thông báo đó vì SDK và thư viện đã được tải xong)*:
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\scripts\Setup.ps1
+     ```
+   - Chạy tiếp lệnh sau để đảm bảo khôi phục gói và tin cậy chứng chỉ HTTPS (chọn **Yes** khi Windows hỏi):
+     ```powershell
+     . .\scripts\Common.ps1
+     & $dotnet restore GiaSuOnline.sln
+     & $dotnet dev-certs https --trust
+     ```
+2. **Khởi động web và tạo tài khoản Admin lần đầu**:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\Start.ps1 -Sqlite -PickupEmail -CreateAdmin
+   ```
+   *(Nhập email và mật khẩu >= 8 ký tự cho Admin khi được hỏi. Không dùng email đã tự đăng ký Student/Tutor).*
+3. **Các lần chạy sau** (không cần tạo lại Admin):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\Start.ps1 -Sqlite -PickupEmail
+   ```
 
-Mở **https://localhost:7043**. Giữ terminal mở; nhấn Ctrl+C để dừng. `http://localhost:5043` chuyển sang HTTPS. Các script đã lưu **UTF-8 có BOM**, đọc được tiếng Việt trong Windows PowerShell 5.1.
+> **Lưu ý:** Dữ liệu SQLite chỉ phục vụ chạy thử cục bộ (`EnsureCreated`), không tự đồng bộ sang SQL Server.
 
-Trên máy mới chưa có admin:
+---
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\Start.ps1 -CreateAdmin
-```
+#### Cách B: Chạy đầy đủ với SQL Server Express (Chuẩn dự án)
 
-Nhập email quản trị mới và mật khẩu khi được hỏi. Không dùng email đã tự đăng ký: seed không tự nâng quyền tài khoản đang tồn tại. Trên máy LOQ, thông tin quản trị thử đã có tại `.local/admin-login.txt`, chỉ mở trên máy; không đưa tệp này lên GitHub.
+Yêu cầu máy đã cài **SQL Server Express** (hoặc SQL Server) đang chạy và tài khoản Windows hiện tại có quyền tạo database. *(Lưu ý: SSMS chỉ là công cụ xem dữ liệu, không thay thế cho dịch vụ SQL Server).*
 
-### 2.3. Chạy thử khi chưa có SQL Server hoặc chưa muốn gửi thư thật
+1. **Cấu hình tên SQL Server của máy bạn**:
+   - Mở tệp `src/GiaSuOnline.Web/appsettings.json`, tìm mục `ConnectionStrings:DefaultConnection` và đổi `LOQ\\SQLEXPRESS` thành tên SQL Server trên máy bạn (thường là `.\\SQLEXPRESS` hoặc `TENMAY\\SQLEXPRESS`).
+   - *(Mặc định trong repo đang để `LOQ\\SQLEXPRESS`, database `GiaSuOnlineGS`, xác thực Windows. Nếu không muốn sửa file, bạn có thể chạy `$env:ConnectionStrings__DefaultConnection = 'Server=.\SQLEXPRESS;Database=GiaSuOnlineGS;Trusted_Connection=True;TrustServerCertificate=True;Connect Timeout=10'` nhưng biến môi trường này sẽ mất khi đóng cửa sổ PowerShell).*
+2. **Cài đặt môi trường, build và tạo database** *(chỉ làm 1 lần đầu)*:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\Setup.ps1
+   ```
+   Lệnh này sẽ tự động tải .NET 10 SDK (nếu thiếu), restore thư viện, build giải pháp, chạy migration tạo database `GiaSuOnlineGS` và cài đặt chứng chỉ HTTPS (bấm **Yes** nếu Windows hỏi xác nhận).
+3. **Khởi động web**:
+   - **Lần đầu tiên** (chưa có tài khoản Admin):
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\scripts\Start.ps1 -CreateAdmin
+     ```
+   - **Các lần chạy sau**:
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\scripts\Start.ps1
+     ```
 
-```powershell
-# SQLite demo + email lưu trên máy, không gửi qua Gmail
-powershell -ExecutionPolicy Bypass -File .\scripts\Start.ps1 -Sqlite -PickupEmail -CreateAdmin
-```
+---
 
-SQLite lưu riêng tại `src/GiaSuOnline.Web/App_Data/gs-dev-v1.db`, không tự đồng bộ sang SQL Server. Chế độ này dùng EnsureCreated để tạo schema demo; migration trong repository dành cho SQL Server.
+### Bước 3: Mở trình duyệt và sử dụng
 
+1. Truy cập **https://localhost:7043** (`http://localhost:5043` sẽ tự động chuyển sang HTTPS).
+2. Giữ cửa sổ PowerShell luôn mở trong quá trình sử dụng; nhấn `Ctrl + C` để tắt web.
+3. **Xem email xác nhận khi chưa cấu hình Gmail** *(chế độ Pickup)*:
+   - Khi đăng ký tài khoản hoặc đặt lại mật khẩu, ứng dụng sẽ ghi nội dung email ra tệp `.txt` trong thư mục `src/GiaSuOnline.Web/App_Data/mail/`.
+   - Hãy mở tệp mới nhất, copy đường link xác nhận và dán vào trình duyệt để kích hoạt tài khoản.
+4. **Dừng tiến trình trước khi build lại hoặc chạy test**:
+   - Nếu có tiến trình web đang chạy ngầm gây khóa file `.exe`/`.dll`, hãy tắt terminal đang chạy hoặc chạy:
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\scripts\Stop-Preview.ps1
+     ```
 <a id="smtp"></a>
 ## 3. Cấu hình Gmail SMTP
 
@@ -176,7 +209,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Stop-Preview.ps1
 powershell -ExecutionPolicy Bypass -File .\scripts\Test.ps1
 ```
 
-Bộ kiểm thử dùng SQLite in-memory và email giả lập, không xóa database SQL Server. Có kiểm chứng bổ sung luồng thật với SQL Server. Xem [bằng chứng kiểm thử](docs/testing/SPRINT_1_RESULTS.md) và các kịch bản nghiệm thu thủ công còn chờ.
+Bộ kiểm thử dùng SQLite in-memory và email giả lập, không xóa database SQL Server. Có kiểm chứng bổ sung luồng thật với SQL Server. Xem [bằng chứng kiểm thử](docs/testing/README.md#sprint-1) và các kịch bản nghiệm thu thủ công còn chờ.
 
 <a id="tien-do"></a>
 ## 6. Tiến độ dự án
@@ -315,7 +348,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Test.ps1 -SqlServer -SqlServe
 powershell -ExecutionPolicy Bypass -File .\scripts\Test.ps1
 ```
 
-Test SQL Server chỉ tạo/xóa database ngẫu nhiên có tiền tố `GiaSuGS_Test_`, không xóa database chính hoặc demo. Đã kiểm tra: hai học viên tranh slot, hai thao tác thêm lịch chồng lấn, race xác nhận/hết hạn, giữ dữ liệu khi migrate từ Sprint 1, hai tiến trình gửi mail, retry SMTP, quyền sở hữu/CSRF và dữ liệu học phí. Xem [báo cáo Sprint 2](docs/testing/SPRINT_2_RESULTS.md).
+Test SQL Server chỉ tạo/xóa database ngẫu nhiên có tiền tố `GiaSuGS_Test_`, không xóa database chính hoặc demo. Đã kiểm tra: hai học viên tranh slot, hai thao tác thêm lịch chồng lấn, race xác nhận/hết hạn, giữ dữ liệu khi migrate từ Sprint 1, hai tiến trình gửi mail, retry SMTP, quyền sở hữu/CSRF và dữ liệu học phí. Xem [báo cáo Sprint 2](docs/testing/README.md#sprint-2).
 
 ### Đối chiếu 22 task Sprint 2
 
@@ -398,7 +431,7 @@ docs/                  Tài liệu nguồn, thiết kế, kiểm thử, hướng
 ## Tài liệu nguồn
 
 - [Kế hoạch Scrum của nhóm](docs/Nhom8_Scrum_GiaSuOnline.xlsx).
-- [Danh mục tài liệu học phần](docs/README.md).
+- [Danh mục tài liệu dự án và học phần](docs/README.md).
 - [Google: mật khẩu ứng dụng](https://support.google.com/accounts/answer/185833?hl=vi).
 - [Google: SMTP và TLS](https://developers.google.com/workspace/gmail/imap/imap-smtp).
 
